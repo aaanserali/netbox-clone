@@ -7,9 +7,13 @@ __all__ = (
     'ButtonColorChoices',
     'CSVDelimiterChoices',
     'ColorChoices',
+    'DiameterUnitChoices',
     'DistanceUnitChoices',
+    'FlowRateUnitChoices',
     'ImportFormatChoices',
     'ImportMethodChoices',
+    'PressureUnitChoices',
+    'TemperatureUnitChoices',
     'WeightUnitChoices',
 )
 
@@ -196,4 +200,66 @@ class WeightUnitChoices(ChoiceSet):
         (UNIT_GRAM, _('Grams')),
         (UNIT_POUND, _('Pounds')),
         (UNIT_OUNCE, _('Ounces')),
+    )
+
+
+class DiameterUnitChoices(ChoiceSet):
+
+    # Metric
+    UNIT_MILLIMETER = 'mm'
+    UNIT_CENTIMETER = 'cm'
+
+    # Imperial
+    UNIT_INCH = 'in'
+
+    CHOICES = (
+        (UNIT_MILLIMETER, _('Millimeters')),
+        (UNIT_CENTIMETER, _('Centimeters')),
+        (UNIT_INCH, _('Inches')),
+    )
+
+
+class TemperatureUnitChoices(ChoiceSet):
+
+    # Metric
+    UNIT_CELSIUS = 'c'
+
+    # Imperial
+    UNIT_FAHRENHEIT = 'f'
+
+    CHOICES = (
+        (UNIT_CELSIUS, _('Celsius')),
+        (UNIT_FAHRENHEIT, _('Fahrenheit')),
+    )
+
+
+class FlowRateUnitChoices(ChoiceSet):
+
+    # Metric
+    UNIT_LITERS_PER_MINUTE = 'lpm'
+    UNIT_CUBIC_METERS_PER_HOUR = 'm3h'
+
+    # Imperial
+    UNIT_GALLONS_PER_MINUTE = 'gpm'
+
+    CHOICES = (
+        (UNIT_LITERS_PER_MINUTE, _('Liters per minute (L/min)')),
+        (UNIT_CUBIC_METERS_PER_HOUR, _('Cubic meters per hour (m³/h)')),
+        (UNIT_GALLONS_PER_MINUTE, _('Gallons per minute (GPM)')),
+    )
+
+
+class PressureUnitChoices(ChoiceSet):
+
+    # Metric
+    UNIT_KILOPASCAL = 'kpa'
+    UNIT_BAR = 'bar'
+
+    # Imperial
+    UNIT_PSI = 'psi'
+
+    CHOICES = (
+        (UNIT_KILOPASCAL, _('Kilopascals (kPa)')),
+        (UNIT_BAR, _('Bar')),
+        (UNIT_PSI, _('Pounds per square inch (PSI)')),
     )

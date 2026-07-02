@@ -12,7 +12,7 @@ from dcim.choices import *
 from dcim.constants import *
 from dcim.fields import WWNField
 from dcim.models.base import PortMappingBase
-from dcim.models.mixins import InterfaceValidationMixin
+from dcim.models.mixins import DiameterMixin, InterfaceValidationMixin, MaximumFlowMixin
 from netbox.choices import ColorChoices
 from netbox.models import NetBoxModel, OrganizationalModel
 from netbox.models.ltree import LtreeManager, LtreeModel, SortPathField
@@ -29,6 +29,8 @@ __all__ = (
     'CabledObjectModel',
     'ConsolePort',
     'ConsoleServerPort',
+    'CoolingOutlet',
+    'CoolingPort',
     'DeviceBay',
     'FrontPort',
     'Interface',
@@ -681,6 +683,111 @@ class PowerOutlet(ModularComponentModel, CabledObjectModel, PathEndpoint, Tracki
 
     def get_status_color(self):
         return PowerOutletStatusChoices.colors.get(self.status)
+
+
+#
+# Cooling components
+#
+
+class CoolingPort(
+    DiameterMixin, MaximumFlowMixin, ModularComponentModel, CabledObjectModel, PathEndpoint, TrackingModelMixin
+):
+    """
+    A coolant intake/outlet port within a Device (e.g. a server cold-plate inlet or CDU intake).
+    CoolingPorts connect to CoolingOutlets.
+    """
+    type = models.CharField(
+        verbose_name=_('type'),
+        max_length=50,
+        choices=CoolingFeedTypeChoices,
+        blank=True,
+        null=True,
+        help_text=_('Supply (cold) or return (warm)')
+    )
+    connector_type = models.CharField(
+        verbose_name=_('connector type'),
+        max_length=50,
+        choices=CoolingConnectorTypeChoices,
+        blank=True,
+        null=True,
+        help_text=_('Physical connector type')
+    )
+    # diameter, diameter_unit, _abs_diameter provided by DiameterMixin
+    # maximum_flow, maximum_flow_unit, _abs_maximum_flow provided by MaximumFlowMixin
+    heat_capacity = models.DecimalField(
+        verbose_name=_('heat capacity'),
+        max_digits=8,
+        decimal_places=2,
+        blank=True,
+        null=True,
+        validators=[MinValueValidator(0)],
+        help_text=_('Heat removal capacity (kW)')
+    )
+
+    clone_fields = (
+        'device', 'module', 'type', 'connector_type', 'diameter', 'diameter_unit', 'maximum_flow',
+        'maximum_flow_unit', 'heat_capacity',
+    )
+
+    class Meta(ModularComponentModel.Meta):
+        verbose_name = _('cooling port')
+        verbose_name_plural = _('cooling ports')
+
+    def get_type_color(self):
+        return CoolingFeedTypeChoices.colors.get(self.type)
+
+
+class CoolingOutlet(DiameterMixin, ModularComponentModel, CabledObjectModel, PathEndpoint, TrackingModelMixin):
+    """
+    A coolant outlet within a Device (e.g. a CDU or manifold outlet) which feeds a CoolingPort.
+    """
+    type = models.CharField(
+        verbose_name=_('type'),
+        max_length=50,
+        choices=CoolingFeedTypeChoices,
+        blank=True,
+        null=True,
+        help_text=_('Supply (cold) or return (warm)')
+    )
+    connector_type = models.CharField(
+        verbose_name=_('connector type'),
+        max_length=50,
+        choices=CoolingConnectorTypeChoices,
+        blank=True,
+        null=True,
+        help_text=_('Physical connector type')
+    )
+    # diameter, diameter_unit, _abs_diameter provided by DiameterMixin
+    cooling_port = models.ForeignKey(
+        to='dcim.CoolingPort',
+        on_delete=models.SET_NULL,
+        blank=True,
+        null=True,
+        related_name='coolingoutlets'
+    )
+    color = ColorField(
+        verbose_name=_('color'),
+        blank=True
+    )
+
+    clone_fields = ('device', 'module', 'type', 'connector_type', 'diameter', 'diameter_unit', 'cooling_port')
+
+    class Meta(ModularComponentModel.Meta):
+        verbose_name = _('cooling outlet')
+        verbose_name_plural = _('cooling outlets')
+
+    def clean(self):
+        super().clean()
+
+        # Validate cooling port assignment
+        if self.cooling_port and self.cooling_port.device != self.device:
+            raise ValidationError(
+                _("Parent cooling port ({cooling_port}) must belong to the same device").format(
+                    cooling_port=self.cooling_port)
+            )
+
+    def get_type_color(self):
+        return CoolingFeedTypeChoices.colors.get(self.type)
 
 
 #

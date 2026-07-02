@@ -13,6 +13,8 @@ from .object_create import ComponentCreateForm
 __all__ = (
     'ConsolePortBulkCreateForm',
     'ConsoleServerPortBulkCreateForm',
+    'CoolingOutletBulkCreateForm',
+    'CoolingPortBulkCreateForm',
     'DeviceBayBulkCreateForm',
     # 'FrontPortBulkCreateForm',
     'InterfaceBulkCreateForm',
@@ -77,6 +79,34 @@ class PowerOutletBulkCreateForm(
     model = PowerOutlet
     field_order = (
         'name', 'label', 'type', 'status', 'color', 'feed_leg', 'mark_connected',
+        'description', 'tags',
+    )
+
+
+class CoolingPortBulkCreateForm(
+    form_from_model(
+        CoolingPort,
+        [
+            'type', 'connector_type', 'diameter', 'diameter_unit', 'maximum_flow', 'maximum_flow_unit',
+            'heat_capacity', 'mark_connected'
+        ]
+    ),
+    DeviceBulkAddComponentForm
+):
+    model = CoolingPort
+    field_order = (
+        'name', 'label', 'type', 'connector_type', 'diameter', 'diameter_unit', 'maximum_flow', 'maximum_flow_unit',
+        'heat_capacity', 'mark_connected', 'description', 'tags',
+    )
+
+
+class CoolingOutletBulkCreateForm(
+    form_from_model(CoolingOutlet, ['type', 'connector_type', 'diameter', 'diameter_unit', 'color', 'mark_connected']),
+    DeviceBulkAddComponentForm
+):
+    model = CoolingOutlet
+    field_order = (
+        'name', 'label', 'type', 'connector_type', 'diameter', 'diameter_unit', 'color', 'mark_connected',
         'description', 'tags',
     )
 
